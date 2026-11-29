@@ -45,5 +45,4 @@
 
 # do not install golang via apt at an image
 - name: Golang
-  when: go_version | default('') | length > 0
   ansible.builtin.import_tasks: "{{ role_path }}/../../../playbooks/roles/lib/golang.yaml"
