@@ -114,7 +114,7 @@
 
 - name: Sysctl firewall
   vars:
-    _max: "{{ (ansible_facts.memtotal_mb <= 1024) | ternary((2**16) | int, (2**19) | int) }}"
+    _max: "{{ (ansible_facts.memtotal_mb <= 1024) | ternary((2**17) | int, (2**19) | int) }}"
   tags:
     - sysctl
   block:
