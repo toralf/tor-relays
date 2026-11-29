@@ -7,6 +7,8 @@
     ansible.builtin.get_url:
       mode: "0744"
       force: true
+  tags:
+    - setup-kernel
   block:
     - name: Gather facts - kernel build
       ansible.builtin.setup:

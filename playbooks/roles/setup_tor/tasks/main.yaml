@@ -34,6 +34,8 @@
       daemon_reload: true
     ansible.builtin.template:
       mode: "0644"
+  tags:
+    - setup-tor
   block:
     - name: Install dist package
       when: not tor_build_from_source

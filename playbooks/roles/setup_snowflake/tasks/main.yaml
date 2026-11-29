@@ -19,6 +19,8 @@
       mode: "0644"
     ansible.builtin.systemd_service:
       daemon_reload: true
+  tags:
+    - setup-snowflake
   block:
     - name: Apt
       when: not snowflake_build_from_source
