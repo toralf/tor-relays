@@ -63,7 +63,7 @@
       pkill -f "apt-get -qq -y update"
 
 # https://unix.stackexchange.com/questions/178626/how-to-run-unattended-upgrades-not-daily-but-every-few-hours
-- name: Configure 20auto-upgrades
+- name: Configure auto-upgrades
   ansible.builtin.copy:
     content: |
       APT::Periodic::Update-Package-Lists "always";
@@ -71,7 +71,7 @@
       APT::Periodic::AutocleanInterval "1";
     dest: /etc/apt/apt.conf.d/20auto-upgrades
 
-- name: Configure 50unattended-upgrades
+- name: Configure unattended-upgrades
   when: autoupdate_enabled
   ansible.builtin.copy:
     content: |
@@ -83,7 +83,7 @@
       Unattended-Upgrade::Automatic-Reboot "{{ autoupdate_reboot | ternary('true', 'false') }}";
     dest: /etc/apt/apt.conf.d/50unattended-upgrades
 
-- name: Configure unattended upgrade state
+- name: Unattended upgrade {{ _state }}
   vars:
     _state: "{{ autoupdate_enabled | ternary('started', 'stopped') }}"
   failed_when: false
