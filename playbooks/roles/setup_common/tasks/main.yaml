@@ -42,6 +42,8 @@
       no_block: true
     ansible.builtin.template:
       mode: "0644"
+  tags:
+    - setup-common
   block:
     - name: Run a custom command
       when: custom_command_file | length > 0
@@ -75,7 +77,6 @@
             - firewall
 
         - name: Firewall metrics
-          when: firewall_metrics
           ansible.builtin.import_tasks: firewall-ipt-metrics.yaml
           tags:
             - firewall-metrics
@@ -89,7 +90,6 @@
             - firewall
 
         - name: Firewall metrics
-          when: firewall_metrics
           ansible.builtin.import_tasks: firewall-nft-metrics.yaml
           tags:
             - firewall-metrics
