@@ -2,7 +2,7 @@
 - name: Set sysctl values
   ansible.builtin.copy:
     content: |
-      # maintained by Ansible
+      # Ansible managed
 
       user.max_user_namespaces = 8
     dest: /etc/sysctl.d/23snowflake.conf

@@ -68,7 +68,7 @@
     - name: Sysctl swapfile
       ansible.builtin.copy:
         content: |
-          # maintained by Ansible
+          # Ansible managed
 
           vm.dirty_background_ratio = 3
           vm.dirty_ratio = 10
@@ -121,7 +121,7 @@
     - name: Configure sysctl
       ansible.builtin.copy:
         content: |
-          # maintained by Ansible
+          # Ansible managed
 
           net.core.default_qdisc = fq
           net.ipv4.tcp_congestion_control = bbr
