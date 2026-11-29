@@ -2,3 +2,7 @@
 enable_metrics_port: >-
   {{ firewall_metrics or nginx_metrics or node_metrics or snowflake_metrics or tor_metrics
   }}
+
+is_image: "{{ snapshot_description is defined }}"
+is_snowflake: "{{ snowflake_port is defined }}"
+is_tor: "{{ tor_port is defined }}"

@@ -48,11 +48,9 @@ node_exporter_collectors:
   - vmstat
 
 # Snowflake
-is_snowflake: false
 snowflake_metrics: false
 
 # Tor
-is_tor: false
 tor_bridge_distribution: none
 tor_metrics: false
 tor_shape_egress: false
