@@ -18,9 +18,6 @@ node_metrics: false
 prometheus_server_v4: ""
 prometheus_server_v6: ""
 
-# Image
-is_image: false
-
 # Nginx
 nginx_metrics: false
 nginx_port: 443
