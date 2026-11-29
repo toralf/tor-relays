@@ -29,12 +29,15 @@
   ansible.builtin.copy:
     dest: /etc/systemd/system/tor-relay-ipset.service
     content: |
+      # Ansible managed
+
       [Unit]
       Description=IPsets Persistence Service
       DefaultDependencies=no
       Before=network-pre.target
       Wants=network-pre.target
-      After=local-fs.target
+      RequiresMountsFor=/var
+      After=local-fs.target systemd-remount-fs.service
 
       [Service]
       Type=oneshot
@@ -46,4 +49,5 @@
       [Install]
       WantedBy=sysinit.target
   notify:
+    - Reload systemd
     - Restart tor-relay-ipset
