@@ -31,14 +31,14 @@
     content: |
       [Unit]
       Description=IPsets Persistence Service
+      DefaultDependencies=no
       Before=network-pre.target
       Wants=network-pre.target
-      DefaultDependencies=no
+      After=local-fs.target
 
       [Service]
       Type=oneshot
       RemainAfterExit=yes
-      ExecStart=
       ExecStart=/bin/bash -c 'if [[ -s /var/tmp/ipset.rules ]]; then \
         /sbin/ipset restore -exist -file /var/tmp/ipset.rules && rm /var/tmp/ipset.rules; fi'
       ExecStop=/sbin/ipset save -file /var/tmp/ipset.rules
