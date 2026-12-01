@@ -48,6 +48,4 @@
 
       [Install]
       WantedBy=sysinit.target
-  notify:
-    - Reload systemd
-    - Restart tor-relay-ipset
+  notify: Restart tor-relay-ipset
