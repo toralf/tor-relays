@@ -1,6 +1,6 @@
 ---
 kernel_git_build_wait: true
-kernel_git_build_wait_retries: 90 # count
+kernel_git_build_wait_retries: 60 # count
 kernel_git_build_wait_delay: 60 # seconds
 kernel_git_environment: {}
 kernel_git_patches: []
@@ -9,15 +9,13 @@ kernel_git_version: ""
 
 modular_kernel: true
 kernel_git_config: |-
-  # (non)/modular kernel
-
   {% if modular_kernel %}
   CONFIG_MODULES=y
+  CONFIG_MODULE_SIG=y
+  CONFIG_MODULE_SIG_ALL=y
+  CONFIG_MODULE_SIG_FORCE=y
   {% else %}
   CONFIG_MODULES=n
-  CONFIG_SECURITY_LOCKDOWN_LSM=y
-  CONFIG_SECURITY_LOCKDOWN_LSM_EARLY=y
-  CONFIG_LOCK_DOWN_KERNEL_FORCE_CONFIDENTIALITY=y
   {% endif %}
 
   # generic
@@ -47,6 +45,7 @@ kernel_git_config: |-
   CONFIG_LLC=n
   CONFIG_LOCALVERSION=""
   CONFIG_LOCALVERSION_AUTO=y
+  CONFIG_LOCK_DOWN_KERNEL_FORCE_CONFIDENTIALITY=y
   CONFIG_LPC_ICH=n
   CONFIG_LWTUNNEL_BPF=n
   CONFIG_MD=n
@@ -60,6 +59,8 @@ kernel_git_config: |-
   CONFIG_PROC_MEM_FORCE_PTRACE=n
   CONFIG_PROC_MEM_NO_FORCE=y
   CONFIG_REGULATOR=n
+  CONFIG_SECURITY_LOCKDOWN_LSM=y
+  CONFIG_SECURITY_LOCKDOWN_LSM_EARLY=y
   CONFIG_SOUNDWIRE=n
   CONFIG_SUSPEND=n
   CONFIG_THERMAL=n
