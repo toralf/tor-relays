@@ -3,7 +3,7 @@
   ansible.builtin.assert:
     quiet: true
     that:
-      - "firewall_stats_net > 0 and firewall_stats_net <= 32"
+      - "firewall_stats_net >= 0 and firewall_stats_net <= 32"
 
 - name: Validate firewall_stats_interval
   ansible.builtin.assert:
