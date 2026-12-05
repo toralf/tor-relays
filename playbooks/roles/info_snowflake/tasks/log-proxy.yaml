@@ -3,7 +3,7 @@
   changed_when: false
   ansible.builtin.shell:
     cmd: |-
-      journalctl -u snowflake-proxy --since "{{ log_proxy_since }}" --quiet |
+      journalctl -u snowflake-proxy {{ (log_proxy_since | length > 0) | ternary('--since "' + log_proxy_since + '"', '-b') }} -q |
         grep -F -v \
           -e ' client connected' \
           -e ' completed successful connections.' \
