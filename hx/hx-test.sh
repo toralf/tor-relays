@@ -32,7 +32,7 @@ while getopts a:b:ef:m:o:t:u: opt; do
   case ${opt} in
   a) arch=${OPTARG} ;;
   b) branch=${OPTARG} ;; # '{lr,ml,sr}'
-  e) set +e ;;           # created systems will be always deleted
+  e) set +e ;;           # consequence: ALL systems will be deleted, even if the job fails
   f) fw=${OPTARG} ;;
   o) os=${OPTARG} ;;
   m) mod=${OPTARG} ;;
