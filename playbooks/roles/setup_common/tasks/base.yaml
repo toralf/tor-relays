@@ -32,9 +32,9 @@
     state: absent
   notify: Restart ssh
 
-- name: Have exact 1 authorized key
+- name: Have 1 or 2 SSH key/s authorized
   changed_when: false
-  failed_when: _result_auth_keys.rc != 0 or _result_auth_keys.stdout_lines | length != 1
+  failed_when: _result_auth_keys.rc != 0 or _result_auth_keys.stdout not in ("1", "2")
   ansible.builtin.shell:
     cmd: >-
       wc -l </root/.ssh/authorized_keys
