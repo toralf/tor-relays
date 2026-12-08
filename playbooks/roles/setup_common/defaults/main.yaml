@@ -1,5 +1,7 @@
 ---
 additional_software: []
+additional_software_backports: []
+
 custom_command_file: ""
 # e.g. trixie or resolute
 desired_release: ""

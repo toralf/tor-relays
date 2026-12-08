@@ -24,7 +24,7 @@
         path: /etc/apt/sources.list.d/debian.sources
         regexp: "^Suites: {{ _rel }} {{ _rel }}-updates$"
 
-    - name: Add non-free-firmware to Components
+    - name: Add non-free-firmware to Components at IONOS
       ansible.builtin.lineinfile:
         line: "Components: main contrib non-free non-free-firmware"
         path: /etc/apt/sources.list.d/debian.sources
@@ -81,6 +81,12 @@
   when: additional_software | length > 0
   ansible.builtin.apt:
     name: "{{ additional_software }}"
+
+- name: Install/Update additional software from backports
+  when: additional_software_backports | length > 0
+  ansible.builtin.apt:
+    default_release: "{{ ansible_facts.distribution_release }}-backports"
+    name: "{{ additional_software_backports }}"
 
 - name: Service restart
   changed_when: false
