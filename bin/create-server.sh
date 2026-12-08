@@ -34,10 +34,13 @@ fi
 if [[ -n ${HCLOUD_SSH_KEY-} ]]; then
   ssh_key=${HCLOUD_SSH_KEY}
 else
-  # search for a labeled key, otherwise just take the first one
+  # search for a labeled key, then for default, then just take the first one
   ssh_key=$(hcloud --quiet ssh-key list --output json | jq -r '.[] | select(.labels.hx == "true") | .name')
   if [[ -z ${ssh_key} ]]; then
-    ssh_key=$(hcloud --quiet ssh-key list --output json | jq -r '.[0].name')
+    ssh_key=$(hcloud --quiet ssh-key list --output json | jq -r '.[] | select(.labels.default == "true") | .name')
+    if [[ -z ${ssh_key} ]]; then
+      ssh_key=$(hcloud --quiet ssh-key list --output json | jq -r '.[0].name')
+    fi
   fi
 fi
 if [[ -z ${ssh_key} ]]; then
