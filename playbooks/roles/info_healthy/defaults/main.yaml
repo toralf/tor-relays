@@ -10,9 +10,9 @@ coredump_patterns:
   - core.tar.gz
 coredump_limit: 200
 
-issue_since: ""
+issue_since: "24 hours ago"
 
-trace_since: ""
+trace_since: "24 hours ago"
 
 filter_sensitive_data: "grep ."
 

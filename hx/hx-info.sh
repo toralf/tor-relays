@@ -55,10 +55,10 @@ while :; do
   info "${site}  tags:  ${tags}"
   mkdir -p ~/tmp/hx/${site}/{coredump,trace}
   if ! ./site-info.yaml --limit 'hmx,hsx,htx' --tags ${tags} -e '{ "infodir": "~/tmp/hx/'${site}'" }' \
-    -e '{ "issue_since": "24 hours ago" }' -e '{ "trace_since": "24 hours ago" }' \
     &>${logprefix}.${site}.ansible.log; then
     info "  NOT ok" >&2
   fi
+
   sync_site ${site} ${srvs}
   pit_stop info
 
@@ -73,6 +73,7 @@ while :; do
     &>${logprefix}.${site}.ansible.log; then
     info "  NOT ok" >&2
   fi
+
   sync_site ${site} ${srvs}
   pit_stop info
 
@@ -94,11 +95,13 @@ while :; do
     &>${logprefix}.${site}.ansible.log; then
     info "  NOT ok" >&2
   fi
-  if ! tar -C ~/tmp/hx/${site}_tmp -cjpf ~/tmp/hx/${site}/fw-$(date +%Y%m%d-%H%M%S).tar.bz2 ./fw \
+
+  if ! tar -C ~/tmp/hx/${site}_tmp -cJpf ~/tmp/hx/${site}/fw-$(date +%Y%m%d-%H%M%S).tar.xz ./fw \
     &>${logprefix}.${site}.tar.log; then
     info "  tar failed" >&2
   fi
-  sync_site ${site} ${srvs}
   rm -rf ~/tmp/hx/${site}_tmp/fw
+
+  sync_site ${site} ${srvs}
   pit_stop info
 done
