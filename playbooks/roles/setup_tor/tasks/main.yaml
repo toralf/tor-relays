@@ -71,6 +71,11 @@
       tags:
         - config
 
+    - name: Watchdog
+      ansible.builtin.import_tasks: watchdog.yaml
+      tags:
+        - watchdog
+
     - name: Update geoip data
       ansible.builtin.import_tasks: geoip.yaml
       tags:

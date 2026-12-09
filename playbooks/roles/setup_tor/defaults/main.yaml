@@ -32,3 +32,6 @@ torrc_config: []
 # to re-use secret Tor keys
 tor_identity_backup: false
 tor_identity_restore: false
+
+# handle OOMs
+watchdog: false

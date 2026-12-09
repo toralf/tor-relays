@@ -21,3 +21,20 @@
     name: tor
     state: reloaded
     enabled: true
+
+- name: Kill watchdog.sh
+  listen:
+    - Kill watchdog.sh
+    - Restart watchdog.sh
+  failed_when: false
+  changed_when: false
+  ansible.builtin.command:
+    cmd: |-
+      pkill -9 -f "watchdog.sh"
+
+- name: Restart watchdog.sh
+  listen: Restart watchdog.sh
+  changed_when: true
+  ansible.builtin.shell:
+    cmd: |-
+      nohup nice /root/watchdog.sh i_know_what_i_am_doing >/dev/null 2>&1 &

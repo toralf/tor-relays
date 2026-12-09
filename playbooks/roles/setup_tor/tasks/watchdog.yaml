@@ -1,0 +1,31 @@
+---
+- name: Watchdog
+  when: watchdog
+  block:
+    - name: Get watchdog.sh
+      throttle: 8
+      retries: 2
+      ansible.builtin.get_url:
+        url: "{{ torutils_path }}/tools/watchdog.sh"
+        dest: /root/
+      notify: Restart watchdog.sh
+
+    - name: Ensure that watchdog is running
+      changed_when: _watchdog_status.rc != 0
+      failed_when: false
+      ansible.builtin.shell:
+        cmd: |-
+          kill -0 $(cat /tmp/watchdog.sh.lock)
+      register: _watchdog_status
+      notify: Restart watchdog.sh
+
+- name: Cron job for watchdog
+  ansible.builtin.cron:
+    name: watchdog
+    special_time: reboot
+    job: >-
+      nice /root/watchdog.sh i_know_what_i_am_doing
+    state: "{{ watchdog | ternary('present', 'absent') }}"
+  notify: >-
+    {{ watchdog | ternary('Restart watchdog.sh', 'Kill watchdog.sh')
+    }}
