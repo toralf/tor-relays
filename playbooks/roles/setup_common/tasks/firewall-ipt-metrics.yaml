@@ -35,4 +35,4 @@
       nice /root/metrics.sh 15 /var/www/metrics-firewall
     state: "{{ firewall_metrics | ternary('present', 'absent') }}"
   notify: >-
-    {{ firewall_metrics | ternary('Restart metrics.sh', 'Kill running metrics.sh') }}
+    {{ firewall_metrics | ternary('Restart metrics.sh', 'Kill metrics.sh') }}

@@ -68,8 +68,10 @@
     state: reloaded
     enabled: true
 
-- name: Kill running metrics-firewall.sh
-  listen: Restart metrics-firewall.sh
+- name: Kill metrics-firewall.sh
+  listen:
+    - Kill metrics-firewall.sh
+    - Restart metrics-firewall.sh
   failed_when: false
   changed_when: false
   ansible.builtin.command:
@@ -83,8 +85,10 @@
     cmd: |-
       nohup nice /root/metrics-firewall.sh 15 /var/www/metrics-firewall/nftables.prom >/dev/null 2>&1 &
 
-- name: Kill running metrics.sh
-  listen: Restart metrics.sh
+- name: Kill metrics.sh
+  listen:
+    - Kill metrics.sh
+    - Restart metrics.sh
   failed_when: false
   changed_when: false
   ansible.builtin.command:

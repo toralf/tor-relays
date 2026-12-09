@@ -35,5 +35,5 @@
       nice /root/metrics-firewall.sh 15 /var/www/metrics-firewall/nftables.prom
     state: "{{ firewall_metrics | ternary('present', 'absent') }}"
   notify: >-
-    {{ firewall_metrics | ternary('Restart metrics-firewall.sh', 'Kill running metrics-firewall.sh')
+    {{ firewall_metrics | ternary('Restart metrics-firewall.sh', 'Kill metrics-firewall.sh')
     }}
