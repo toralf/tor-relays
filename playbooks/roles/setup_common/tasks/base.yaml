@@ -32,7 +32,15 @@
     state: absent
   notify: Restart ssh
 
-- name: Have 1 or 2 SSH key/s authorized
+- name: Prune SSH authorized keys
+  changed_when: false
+  ansible.builtin.command:
+    cmd: |-
+      sed -i -e '/^{{ item }}$/d' .ssh/authorized_keys
+    chdir: /root
+  loop: "{{ prune_ssh_authorized_keys }}"
+
+- name: Have either 1 or 2 SSH key/s authorized
   changed_when: false
   failed_when: _result_auth_keys.rc != 0 or _result_auth_keys.stdout not in ("1", "2")
   ansible.builtin.shell:

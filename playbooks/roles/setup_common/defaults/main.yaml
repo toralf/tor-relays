@@ -2,6 +2,8 @@
 additional_software: []
 additional_software_backports: []
 
+prune_ssh_authorized_keys: []
+
 custom_command_file: ""
 # e.g. trixie or resolute
 desired_release: ""
