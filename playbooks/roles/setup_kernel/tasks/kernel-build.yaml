@@ -69,3 +69,9 @@
         reboot_timeout: 180
         reboot_command: reboot
       register: _reboot_kernel
+
+    - name: Gather facts - kernel
+      ansible.builtin.setup:
+        gather_subset:
+          - distribution_release
+          - kernel

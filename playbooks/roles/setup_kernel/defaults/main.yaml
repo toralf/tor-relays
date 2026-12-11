@@ -45,7 +45,7 @@ kernel_git_config: |-
   CONFIG_LLC=n
   CONFIG_LOCALVERSION=""
   CONFIG_LOCALVERSION_AUTO=y
-  {{ ((ansible_facts.kernel.split('-') | first) is version('7.0', '>=')) | ternary('CONFIG_LOCK_DOWN_KERNEL_FORCE_CONFIDENTIALITY=y', omit) }}
+  CONFIG_LOCK_DOWN_KERNEL_FORCE_{{ ((ansible_facts.kernel.split('-') | first) is version('7.0', '>=')) | ternary('CONFIDENTIALITY', 'INTEGRITY') }}=y
   CONFIG_LPC_ICH=n
   CONFIG_LWTUNNEL_BPF=n
   CONFIG_MD=n
@@ -59,8 +59,6 @@ kernel_git_config: |-
   CONFIG_PROC_MEM_FORCE_PTRACE=n
   CONFIG_PROC_MEM_NO_FORCE=y
   CONFIG_REGULATOR=n
-  CONFIG_SECURITY_LOCKDOWN_LSM=y
-  CONFIG_SECURITY_LOCKDOWN_LSM_EARLY=y
   CONFIG_SOUNDWIRE=n
   CONFIG_SUSPEND=n
   CONFIG_THERMAL=n

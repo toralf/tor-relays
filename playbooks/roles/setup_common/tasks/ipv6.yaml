@@ -2,7 +2,8 @@
 - name: Gather facts - ipv6
   ansible.builtin.setup:
     gather_subset:
-      - "!all,!min"
+      - "!all"
+      - "!min"
       - network
 
 - name: IPv6 Hetzner

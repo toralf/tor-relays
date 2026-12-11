@@ -47,9 +47,3 @@
 
     - name: Reboot - upgrade
       ansible.builtin.import_tasks: reboot.yaml
-
-    - name: Gather facts - upgrade
-      ansible.builtin.setup:
-        gather_subset:
-          - kernel
-          - distribution_release

@@ -2,17 +2,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # set -x
 
-# goal: create golden images, test etc.
+# goal: create golden images, run tests etc.
 
 function printNames() {
-  local t=${1:-'i'}
-
   for o in $(eval echo ${os}); do
     if [[ $o =~ ^d ]]; then
       eval echo h${t}-${o}-${arch}-${branch}-bp-cl-${mod}-${fw}-${uid}
     fi
     if [[ $o =~ ^u ]]; then
-      eval echo h${t}-${o}-${arch}-${branch}-x-x-${mod}-${fw}-${uid}
+      eval echo h${1}-${o}-${arch}-${branch}-x-x-${mod}-${fw}-${uid}
     fi
   done |
     xargs
@@ -67,7 +65,7 @@ elif [[ ${task} == "image" ]]; then
 
 elif [[ ${task} == "kernel" ]]; then
   branch=${branch:-'{lr,ml,sr}'}
-  names=$(printNames)
+  names=$(printNames 'i')
   time ./bin/create-server.sh ${names}
   time ./site-test-kernel.yaml --limit "h?-*-${uid}"
 

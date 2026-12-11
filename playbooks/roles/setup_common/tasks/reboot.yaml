@@ -25,3 +25,9 @@
 
 - name: Flush handlers (reboot)
   ansible.builtin.meta: flush_handlers
+
+- name: Gather facts - reboot
+  ansible.builtin.setup:
+    gather_subset:
+      - "!all"
+      - "!min"

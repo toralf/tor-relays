@@ -99,6 +99,6 @@
     - name: Gather facts - IPv6
       ansible.builtin.setup:
         gather_subset:
-          - all_ipv6_addresses
-          - default_ipv6
+          - "!all"
+          - "!min"
           - network
