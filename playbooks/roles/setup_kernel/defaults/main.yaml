@@ -45,7 +45,7 @@ kernel_git_config: |-
   CONFIG_LLC=n
   CONFIG_LOCALVERSION=""
   CONFIG_LOCALVERSION_AUTO=y
-  CONFIG_LOCK_DOWN_KERNEL_FORCE_CONFIDENTIALITY=y
+  {{ ((ansible_facts.kernel.split('-') | first) is version('7.0', '>=')) | ternary('CONFIG_LOCK_DOWN_KERNEL_FORCE_CONFIDENTIALITY=y', omit) }}
   CONFIG_LPC_ICH=n
   CONFIG_LWTUNNEL_BPF=n
   CONFIG_MD=n
