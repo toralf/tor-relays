@@ -7,7 +7,7 @@
 function printNames() {
   for o in $(eval echo ${os}); do
     if [[ $o =~ ^d ]]; then
-      eval echo h${t}-${o}-${arch}-${branch}-bp-cl-${mod}-${fw}-${uid}
+      eval echo h${1}-${o}-${arch}-${branch}-bp-cl-${mod}-${fw}-${uid}
     fi
     if [[ $o =~ ^u ]]; then
       eval echo h${1}-${o}-${arch}-${branch}-x-x-${mod}-${fw}-${uid}
