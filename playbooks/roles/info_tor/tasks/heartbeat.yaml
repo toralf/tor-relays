@@ -3,7 +3,7 @@
   changed_when: false
   ansible.builtin.shell:
     cmd: |-
-      zgrep -h -F 'Heartbeat: Tor' notice.log{.1,} |
+      grep -h -F 'Heartbeat: Tor' notice.log{.1,} |
         tail -n 4
     chdir: /var/log/tor/
     executable: /bin/bash

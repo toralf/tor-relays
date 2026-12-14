@@ -46,6 +46,11 @@
           tags:
             - onionoo
 
+    - name: Bugs
+      ansible.builtin.import_tasks: bugs.yaml
+      tags:
+        - bugs
+
     - name: Clients
       when: tor_bridge_distribution | length > 0
       ansible.builtin.import_tasks: clients.yaml

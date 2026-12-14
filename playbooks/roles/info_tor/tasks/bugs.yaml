@@ -1,0 +1,17 @@
+---
+- name: Check for bugs
+  changed_when: false
+  failed_when: false
+  ansible.builtin.shell:
+    cmd: |-
+      awk '/Bug: /,/====/' err.log{.1,} |
+        grep -v '============================================================'
+    chdir: /var/log/tor/
+    executable: /bin/bash
+  register: _result_bugs
+
+- name: Results of bugs
+  when: _result_bugs.stdout | length > 0
+  changed_when: true
+  ansible.builtin.debug:
+    var: _result_bugs.stdout_lines

@@ -3,9 +3,7 @@
   changed_when: false
   ansible.builtin.shell:
     cmd: |-
-      zgrep -h -v \
-        -e 'opening .*log file.' \
-        err.log{.1,} |
+      grep -h -v -e 'opening .*log file.' -e 'Bug:     /' err.log{.1,} |
         tail -n 5 |
         {{ filter_sensitive_data }}
     chdir: /var/log/tor/
