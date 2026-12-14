@@ -4,7 +4,7 @@
 #
 - name: Get DDoS scripts
   throttle: 8
-  retries: 1
+  retries: 2
   ansible.builtin.get_url:
     url: "{{ torutils_path }}/{{ item }}"
     dest: /root/
