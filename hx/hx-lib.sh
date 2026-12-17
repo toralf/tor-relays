@@ -25,3 +25,5 @@ function pit_stop() {
     exit ${rc}
   fi
 }
+
+export KEEP_TOR_KEYS=y
