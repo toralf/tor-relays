@@ -7,22 +7,16 @@
   ansible.builtin.shell:
     cmd: |-
       tor --version |
-        grep -m 1 '^Tor version' |
-        cut -f 3,4 -d ' ' |
-        tr ' ' '_'
+        awk 'NR == 1 { printf("%s_%s", $3, $4) }'
   register: _tor_version
 
-- name: Proxy version
+- name: PT version
   changed_when: false
   when: tor_bridge_distribution | length > 0
   ansible.builtin.shell:
     cmd: |-
-      if cd /root/lyrebird; then
-        git rev-parse --verify HEAD | cut -c -12
-      else
-        obfs4proxy --version || lyrebird --version
-      fi
-  register: _proxy_version
+      lyrebird --version | tr ' ' '_'
+  register: _pt_version
 
 - name: File version
   delegate_to: localhost
@@ -31,7 +25,7 @@
     _pkg_tor: "{{ ansible_facts.packages['tor'][0].version | default('-') }}"
     _pkg_pt: "{{ ansible_facts.packages['obfs4proxy'][0].version | default('-') }}"
     _tor: "{{ _tor_version.stdout | default('-') }}"
-    _pt: "{{ _proxy_version.stdout | default('-') }}"
+    _pt: "{{ _pt_version.stdout | default('-') }}"
   ansible.builtin.lineinfile:
     line: "{{ inventory_hostname }} tor {{ _tor }} {{ _pt }} {{ _pkg_tor }} {{ _pkg_pt }}"
     path: "{{ infodir }}/tor_version"
