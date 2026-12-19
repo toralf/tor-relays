@@ -27,6 +27,16 @@ function sync_site() {
   fi
 }
 
+function Play() {
+  if ! ./site-info.yaml --limit 'hmx,hsx,htx' --tags ${tags} -e '{ "infodir": "~/tmp/hx/'${site}'" }' \
+    &>${logprefix}.${site}.ansible.log; then
+    info "  NOT ok" >&2
+  fi
+
+  sync_site ${site} ${srvs}
+  pit_stop info
+}
+
 #######################################################################
 set -euf
 export LANG=C.utf8
@@ -51,31 +61,15 @@ while :; do
   site="site01"
   srvs=""
   tags="coredump,issue,trace"
-
-  info "${site}  tags:  ${tags}"
   mkdir -p ~/tmp/hx/${site}/{coredump,trace}
-  if ! ./site-info.yaml --limit 'hmx,hsx,htx' --tags ${tags} -e '{ "infodir": "~/tmp/hx/'${site}'" }' \
-    &>${logprefix}.${site}.ansible.log; then
-    info "  NOT ok" >&2
-  fi
-
-  sync_site ${site} ${srvs}
-  pit_stop info
+  Play
 
   #--------------------------------------------------------------------
   site="site02"
   srvs=""
   tags="artefact"
-
-  info "${site}  tags:  ${tags}"
   mkdir -p ~/tmp/hx/${site}/artefact
-  if ! ./site-info.yaml --limit 'hmx,hsx,htx' --tags ${tags} -e '{ "infodir": "~/tmp/hx/'${site}'" }' \
-    &>${logprefix}.${site}.ansible.log; then
-    info "  NOT ok" >&2
-  fi
-
-  sync_site ${site} ${srvs}
-  pit_stop info
+  Play
 
   #--------------------------------------------------------------------
   # run tasks below only every then and when
@@ -88,20 +82,6 @@ while :; do
   site="site03"
   srvs=""
   tags="firewall-stats"
-
-  info "${site}  tags:  ${tags}"
-  mkdir -p ~/tmp/hx/${site}{,_tmp}
-  if ! ./site-info.yaml --limit 'hmx,hsx,htx' --tags ${tags} -e '{ "infodir": "~/tmp/hx/'${site}'_tmp" }' \
-    &>${logprefix}.${site}.ansible.log; then
-    info "  NOT ok" >&2
-  fi
-
-  if ! tar -C ~/tmp/hx/${site}_tmp -cJpf ~/tmp/hx/${site}/fw-$(date +%Y%m%d-%H%M%S).tar.xz ./fw \
-    &>${logprefix}.${site}.tar.log; then
-    info "  tar failed" >&2
-  fi
-  rm -rf ~/tmp/hx/${site}_tmp/fw
-
-  sync_site ${site} ${srvs}
-  pit_stop info
+  mkdir -p ~/tmp/hx/${site}/fw
+  Play
 done
