@@ -23,7 +23,7 @@ if [[ -z ${todo} ]]; then
   exit 1
 fi
 
-attempts=7
+attempts=12
 first=true
 while ((attempts--)); do
   todo=$(
@@ -44,7 +44,9 @@ while ((attempts--)); do
     first=false
     sleep 8
   fi
-  ssh-keyscan -q -4 -t rsa ${todo} | sort | tee -a ~/.ssh/known_hosts >/dev/null
+  ssh-keyscan -q -4 ${todo} |
+    sort |
+    tee -a ~/.ssh/known_hosts >/dev/null
 done
 
 if [[ -n ${todo} ]]; then
