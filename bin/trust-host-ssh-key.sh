@@ -24,7 +24,6 @@ if [[ -z ${todo} ]]; then
 fi
 
 attempts=12
-first=true
 while ((attempts--)); do
   todo=$(
     while read -r name; do
@@ -40,10 +39,8 @@ while ((attempts--)); do
     break
   fi
 
-  if ! ${first}; then
-    first=false
-    sleep 8
-  fi
+  sleep 8
+
   ssh-keyscan -q -4 ${todo} |
     sort |
     tee -a ~/.ssh/known_hosts >/dev/null
