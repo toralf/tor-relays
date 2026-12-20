@@ -17,7 +17,8 @@
     _repo_dir: /root/tor
   ansible.builtin.include_tasks: "{{ role_path }}/../../../playbooks/roles/lib/git.yaml"
 
-- name: Test if installed Tor is up to date
+- name: Test if installed Tor is outdated
+  when: not _git_repo_changed
   changed_when: _binary.rc != 0
   failed_when: false
   ansible.builtin.shell:
@@ -31,7 +32,7 @@
   register: _binary
 
 - name: Build
-  when: _git_repo_changed or _binary.rc != 0
+  when: _git_repo_changed or _binary.rc | default(0) != 0
   block:
     - name: Install/Update toolchain for Tor
       when: ansible_facts.os_family == 'Debian'
