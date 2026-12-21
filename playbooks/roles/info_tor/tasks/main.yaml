@@ -1,6 +1,9 @@
 ---
 - name: Main
   module_defaults:
+    ansible.builtin.blockinfile:
+      create: true
+      mode: "0644"
     ansible.builtin.fetch:
       flat: true
     ansible.builtin.lineinfile:
@@ -46,10 +49,10 @@
           tags:
             - onionoo
 
-    - name: Bugs
-      ansible.builtin.import_tasks: bugs.yaml
+    - name: Bug
+      ansible.builtin.import_tasks: bug.yaml
       tags:
-        - bugs
+        - bug
 
     - name: Clients
       when: tor_bridge_distribution | length > 0

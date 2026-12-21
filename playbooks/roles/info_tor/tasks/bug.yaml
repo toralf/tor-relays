@@ -1,0 +1,30 @@
+---
+- name: Check for bug
+  changed_when: false
+  failed_when: false
+  ansible.builtin.shell:
+    cmd: |-
+      # cut the timestamnpt and de-dup block-wise
+      cut -f 2- -d ']' err.log{.1,} |
+        awk '
+          /Bug: / { in_block = 1; block = "" }
+          in_block { block = block $0 ORS }
+          in_block && /====/ {
+            in_block = 0
+            if (!seen[block]++) printf "%s", block
+          }
+          END {
+            if (in_block && !seen[block]++) printf "%s", block
+          }'
+    chdir: /var/log/tor/
+    executable: /bin/bash
+  register: _result_bug
+
+- name: File bug
+  delegate_to: localhost
+  throttle: 1
+  ansible.builtin.blockinfile:
+    block: "{{ _result_bug.stdout }}"
+    path: "{{ infodir }}/bug.txt"
+    marker: "# {mark} {{ inventory_hostname }} "
+    state: "{{ (_result_bug.stdout | length > 0) | ternary('present', 'absent') }}"
