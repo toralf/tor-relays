@@ -63,7 +63,9 @@
       tags:
         - basetools-apt
 
+    # Ubuntu uses netplan, the network config must not be disabled for snapshoting
     - name: IPv6
+      when: not (ansible_facts.distribution == 'Ubuntu' and is_image)
       ansible.builtin.import_tasks: ipv6.yaml
       tags:
         - ipv6
