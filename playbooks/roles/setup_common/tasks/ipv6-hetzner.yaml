@@ -59,7 +59,7 @@
                   'network': {
                     'ethernets': {
                       'eth0': {
-                        'addresses': [ _ipv6_new + "/64" ]
+                        'addresses': [ _ipv6_new + '/64' ]
                       }
                     }
                   }
@@ -70,16 +70,19 @@
             dest: "{{ _netplan_path }}"
             mode: "0600"
 
-        - name: Disble network config
+        - name: Disable network config
           ansible.builtin.copy:
             content: |
               network: {config: disabled}
             dest: /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
 
-        - name: Apply netplan
+        - name: Generate and apply netplan
           changed_when: true
-          ansible.builtin.command:
+          ansible.builtin.shell:
             cmd: |-
+              set -euf
+
+              netplan generate
               netplan apply
 
     - name: Wait till IPv6 works
@@ -94,7 +97,6 @@
 
           ip -6 a | grep "{{ _ipv6_new }}/"
           ping6 -c 5 {{ _ipv6_new }}
-      register: _confirmed
 
     - name: Gather facts - IPv6
       ansible.builtin.setup:
