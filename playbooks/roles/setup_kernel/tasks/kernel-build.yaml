@@ -75,3 +75,17 @@
         gather_subset:
           - distribution_release
           - kernel
+
+- name: Do no longer upgrade dist kernel
+  when: ansible_facts.os_family == 'Debian'
+  changed_when: false
+  vars:
+    _arch: "{{ (ansible_facts.architecture == 'x86_64') | ternary('amd64', 'arm64') }}"
+    _cloud: "{{ kernel_debian_cloud | ternary('-cloud', '') }}"
+    _cmd: >-
+      apt-mark hold
+      (ansible_facts.distribution == 'Ubuntu') |
+        ternary('linux-image-virtual', 'linux-base{{ _cloud }}-{{ _arch }} linux-image{{ _cloud }}-{{ _arch }}')
+  ansible.builtin.command:
+    cmd: >-
+      {{ _cmd }}
