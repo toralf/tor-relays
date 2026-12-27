@@ -30,6 +30,7 @@ kernel_git_config: |-
   CONFIG_DRM=n
   CONFIG_EDAC=n
   CONFIG_FB=n
+  CONFIG_FRAMEBUFFER_CONSOLE=n
   CONFIG_FTRACE=n
   CONFIG_HAMRADIO=n
   CONFIG_HIBERNATION=n
@@ -45,7 +46,8 @@ kernel_git_config: |-
   CONFIG_LLC=n
   CONFIG_LOCALVERSION=""
   CONFIG_LOCALVERSION_AUTO=y
-  CONFIG_LOCK_DOWN_KERNEL_FORCE_{{ ((ansible_facts.kernel.split('-') | first) is version('7.0', '>=')) | ternary('CONFIDENTIALITY', 'INTEGRITY') }}=y
+  {%- set _val = ((ansible_facts.kernel.split('-') | first) is version('7.0', '>=')) | ternary('CONFIDENTIALITY', 'INTEGRITY') %}
+  CONFIG_LOCK_DOWN_KERNEL_FORCE_{{ _val }}=y
   CONFIG_LPC_ICH=n
   CONFIG_LWTUNNEL_BPF=n
   CONFIG_MD=n
