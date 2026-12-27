@@ -20,11 +20,7 @@ yes '' | make oldconfig # >/dev/null
 echo -e "\n$(date) make...\n"
 
 # make clean
-if git describe | grep -q Ubuntu-6.8.0; then
-  make -j $(nproc) KCFLAGS="-std=gnu11"
-else
-  make -j $(nproc)
-fi
+make -j $(nproc)
 make modules_install
 make install
 
