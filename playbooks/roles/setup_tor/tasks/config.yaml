@@ -73,7 +73,6 @@
 
           [Unit]
           StartLimitIntervalSec=0
-          StartLimitBurst=0
 
           [Service]
           NoNewPrivileges={{ (tor_bridge_distribution | length > 0 or tor_port > 1024) | ternary('yes', 'no') }}

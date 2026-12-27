@@ -40,6 +40,26 @@
     chdir: /root
   loop: "{{ prune_ssh_authorized_keys }}"
 
+- name: Ensure that sshd systemd override dir exists
+  ansible.builtin.file:
+    path: /etc/systemd/system/ssh.service.d
+    state: directory
+    mode: "0755"
+
+- name: Add sshd systemd override
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/ssh.service.d/override.conf
+    content: |
+      # Ansible managed
+
+      [Unit]
+      StartLimitIntervalSec=0
+
+      [Service]
+      Restart=on-failure
+      RestartSec=15s
+  notify: Reload systemd
+
 - name: Have either 1 or 2 SSH key/s authorized
   changed_when: false
   failed_when: _result_auth_keys.rc != 0 or _result_auth_keys.stdout not in ("1", "2")
