@@ -86,10 +86,11 @@ function _getImageByHostname() {
 }
 
 # example for match ordering:
-#   hostname: hs0-d13-arm-sr-bp-cl-89
+#   hostname: hs0-d13-arm-rs-bp-cl-non-ipt-89  or  hm0-u26-x86-di
 #   descriptions:
-#     d13-arm-sr
-#     d13-arm
+#     d13-arm-rs-bp-nocl
+#     d13-arm-rs-bp
+#     d13-arm-rs
 function _getImageBySnapshot() {
   local name description id alt_name
 
@@ -99,25 +100,23 @@ function _getImageBySnapshot() {
     return 1
   fi
 
-  # word match
   while read -r description id; do
-    if [[ ${name} =~ -${description}-*$ ]]; then
+    if [[ ${name} =~ -${description}$ ]]; then
       echo ${id}
       return
     fi
   done <<<${snapshots}
 
-  # starts with
   while read -r description id; do
-    if [[ ${name} =~ -${description} ]]; then
+    if [[ ${name} =~ -${description}- ]]; then
       echo ${id}
       return
     fi
   done <<<${snapshots}
 
-  # use "ml" as fallback to avoid the (expensive) clone of a kernel git repository
-  if [[ ! ${name} =~ "-di" && ! ${name} =~ "-ml" ]]; then
-    if alt_name=$(awk -F- -v OFS=- '{ if (NF >=4) { $4="ml"; print } }' <<<${name}); then
+  # use "ma" as fallback
+  if [[ ! ${name} =~ -(di|ma) ]]; then
+    if alt_name=$(awk -F- -v OFS=- '{ if (NF >=4) { $4="ma"; print } }' <<<${name}); then
       if [[ -n ${alt_name} ]] && _getImageBySnapshot ${alt_name}; then
         return
       fi
