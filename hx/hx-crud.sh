@@ -126,29 +126,26 @@ function next_job() {
 }
 
 function update_app() {
+  local rebuild_go_apps=0
+
   if _go_changed; then
-    info "deploy go"
-    if ! ./site-setup.yaml --limit 'hbx,hpx,hsx' --tags lyrebird,snowflake-src &>${logprefix}.golang.log; then
+    rebuild_go_apps=1
+  fi
+
+  if _git_changed app lyrebird || [[ ${rebuild_go_apps} -eq 1 ]]; then
+    info "deploy lyrebird"
+    if ! ./site-setup.yaml --limit "hbx,hpx" --tags lyrebird &>${logprefix}.app.lyrebird.log; then
       info "  NOT ok" >&2
     fi
     pit_stop crud
+  fi
 
-  else
-    if _git_changed app lyrebird; then
-      info "deploy lyrebird"
-      if ! ./site-setup.yaml --limit "hbx,hpx" --tags lyrebird &>${logprefix}.app.lyrebird.log; then
-        info "  NOT ok" >&2
-      fi
-      pit_stop crud
+  if _git_changed app snowflake || [[ ${rebuild_go_apps} -eq 1 ]]; then
+    info "deploy snowflake"
+    if ! ./site-setup.yaml --limit "hsx" --tags snowflake-src &>${logprefix}.app.snowflake.log; then
+      info "  NOT ok" >&2
     fi
-
-    if _git_changed app snowflake; then
-      info "deploy snowflake"
-      if ! ./site-setup.yaml --limit "hsx" --tags snowflake-src &>${logprefix}.app.snowflake.log; then
-        info "  NOT ok" >&2
-      fi
-      pit_stop crud
-    fi
+    pit_stop crud
   fi
 
   if _git_changed app tor; then
@@ -166,7 +163,7 @@ function trigger_kernel_update() {
   while read -r i; do
     if _git_changed kernel ${i}; then
       info "update kernel: ${i}"
-      if ! ./site-setup.yaml --limit 'hsx,htx,&h*-*-*-'${i}'*' --tags kernel-build \
+      if ! ./site-setup.yaml --limit 'hsx,htx,&h*-*-*-'${i}'-*' --tags kernel-build \
         -e '{ "kernel_git_build_wait": false }' &>${logprefix}.kernel.${i}.log; then
         info "  NOT ok" >&2
       fi
