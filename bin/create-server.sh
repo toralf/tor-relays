@@ -87,6 +87,7 @@ echo " rc=${rc}"
 if [[ ${rc} -eq 0 || ${rc} -eq 123 ]]; then
   echo " OK"
   ./bin/update-dns.sh
+  # IONOS: ssh-copy-id -o PreferredAuthentications=password -o PubkeyAuthentication=no -i ~/.ssh/id_XXX.pub root@i64
   ./bin/trust-host-ssh-key.sh ${names}
 else
   echo " NOT ok" >&2
