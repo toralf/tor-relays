@@ -137,7 +137,6 @@ function update_app() {
     if ! ./site-setup.yaml --limit "hbx,hpx" --tags lyrebird &>${logprefix}.app.lyrebird.log; then
       info "  NOT ok" >&2
     fi
-    pit_stop crud
   fi
 
   if _git_changed app snowflake || [[ ${rebuild_go_apps} -eq 1 ]]; then
@@ -145,8 +144,9 @@ function update_app() {
     if ! ./site-setup.yaml --limit "hsx" --tags snowflake-src &>${logprefix}.app.snowflake.log; then
       info "  NOT ok" >&2
     fi
-    pit_stop crud
   fi
+
+  pit_stop crud
 
   if _git_changed app tor; then
     info "deploy tor"
