@@ -2,38 +2,42 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # set -x
 
+function run_playbook() {
+  if ! ./site-info.yaml --limit 'hmx,hsx,htx' --tags ${tags} -e '{ "infodir": "~/tmp/hx/'${site}'" }' \
+    &>~/tmp/hx/${site}.ansible.log; then
+    info "  NOT ok" >&2
+  fi
+}
+
 function sync_site() {
   local site=${1?SITE NOT GIVEN}
   shift
   local srvs
   srvs=$(eval echo $*)
 
-  if awk '/^PLAY RECAP/,/^$/' ${logprefix}.${site}.ansible.log |
-    grep -v -e "^PLAY RECAP" -e " changed=0 " | awk '{ print $0 }' | sort | xargs -r | grep -q .; then
-    local srv dest log
+  if [[ -z ${srvs} ]]; then
+    return
+  fi
+
+  if awk '/^PLAY RECAP/,/^$/' ~/tmp/hx/${site}.ansible.log |
+    grep -v -e "^PLAY RECAP" -e " changed=0 " |
+    grep -q .; then
+    local srv
     for srv in ${srvs}; do
-      info "  rsync ${srv}"
+      info "  rsync ${srv} data"
+      local dest log
       dest="${srv}:/var/www/${site}"
-      log="${logprefix}.${site}.rsync.${srv}.log"
+      log=~/tmp/hx/${site}.rsync.${srv}.log
       echo -e "\n# ${EPOCHSECONDS}\n# $(date -R)" >>${log}
       if ! rsync --verbose --recursive ~/tmp/hx/${site}/ ${dest} >>${log} 2>/dev/null; then
         info "    NOT ok" >&2
       fi
       info "  rsync ${srv} log"
-      if ! rsync ${log} ${dest} &>/dev/null; then
+      if ! rsync ${log} ${dest}/rsync.log &>/dev/null; then
         info "    NOT ok" >&2
       fi
     done
   fi
-}
-
-function Play() {
-  if ! ./site-info.yaml --limit 'hmx,hsx,htx' --tags ${tags} -e '{ "infodir": "~/tmp/hx/'${site}'" }' \
-    &>${logprefix}.${site}.ansible.log; then
-    info "  NOT ok" >&2
-  fi
-
-  sync_site ${site} ${srvs}
   pit_stop info
 }
 
@@ -51,7 +55,6 @@ type rsync >/dev/null
 trap 'echo; echo stopping...; touch ~/tmp/hx/STOP-info' INT QUIT TERM EXIT
 
 info "pid $$"
-logprefix=~/tmp/hx/$(basename $0)
 
 last=0
 while :; do
@@ -62,18 +65,20 @@ while :; do
   srvs=""
   tags="coredump,issue,trace"
   mkdir -p ~/tmp/hx/${site}/{coredump,trace}
-  Play
+  run_playbook
+  sync_site ${site} ${srvs}
 
   #--------------------------------------------------------------------
   site="site02"
   srvs=""
   tags="artefact"
   mkdir -p ~/tmp/hx/${site}/artefact
-  Play
+  run_playbook
+  sync_site ${site} ${srvs}
 
   #--------------------------------------------------------------------
   # run tasks below only every then and when
-  if ((EPOCHSECONDS - last < 45 * 60)); then
+  if ((EPOCHSECONDS - last < 3 * 3600)); then
     continue
   fi
   last=$EPOCHSECONDS
@@ -81,7 +86,13 @@ while :; do
   #--------------------------------------------------------------------
   site="site03"
   srvs=""
-  tags="firewall-stats"
+  tags="bug,firewall-stats"
   mkdir -p ~/tmp/hx/${site}/fw
-  Play
+  run_playbook
+  # tar all fw stats together
+  if ! tar -C ~/tmp/hx/${site}/ -cvJpf fw-$(date +%Y%m%d-%H%M%S).tar.xz ./fw; then
+    info "  ${site} tar NOT ok" >&2
+  fi
+  rm -r ./fw
+  sync_site ${site} ${srvs}
 done

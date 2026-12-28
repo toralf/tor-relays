@@ -5,17 +5,22 @@
 # goal: create golden images, run tests etc.
 
 function printNames() {
+  local bp cl
+
   for o in $(eval echo ${os}); do
     if [[ $o =~ ^d ]]; then
-      eval echo h${1}-${o}-${arch}-${branch}-bp-cl-${mod}-${fw}-${uid}
+      bp=$(shuf -n 1 -e bp nobp)
+      cl=$(shuf -n 1 -e cl nocl)
+    elif [[ $o =~ ^u ]]; then
+      bp="x"
+      cl="x"
     fi
-    if [[ $o =~ ^u ]]; then
-      eval echo h${1}-${o}-${arch}-${branch}-x-x-${mod}-${fw}-${uid}
-    fi
+    eval echo h${1}-${o}-${arch}-${branch}-${bp}-${cl}-${mod}-${fw}-${uid}
   done |
     xargs
 }
 
+#######################################################################
 set -euf
 export LANG=C.utf8
 export PATH=/usr/sbin:/usr/bin:/sbin/:/bin:~/bin
@@ -29,13 +34,13 @@ uid=$(printf "%07i" $$)
 while getopts a:b:ef:m:o:t:u: opt; do
   case ${opt} in
   a) arch=${OPTARG} ;;
-  b) branch=${OPTARG} ;; # '{lr,ml,sr}'
-  e) set +e ;;           # consequence: ALL systems will be deleted, even if the job fails
-  f) fw=${OPTARG} ;;
-  o) os=${OPTARG} ;;
-  m) mod=${OPTARG} ;;
+  b) branch=${OPTARG} ;; # '{cl,cs,ma}'
+  e) set +e ;;           # systems will be deleted afterwards, even if the task failed
+  f) fw=${OPTARG} ;;     # iptables or nftables
+  o) os=${OPTARG} ;;     # Debian and Ubuntu are supported
+  m) mod=${OPTARG} ;;    # use kernel modules or not
   t) task=${OPTARG} ;;   # mandatory
-  u) uid=${OPTARG} ;;
+  u) uid=${OPTARG} ;;    # re-use running systems
   *)
     echo "unknown opt ${opt}" >&2
     exit 1
@@ -57,14 +62,14 @@ if [[ ${task} == "bin" ]]; then
   time ./site-test-setup.yaml --limit "h?-*-${uid}"
 
 elif [[ ${task} == "image" ]]; then
-  branch=${branch:-'{lr,ml}'}
+  branch=${branch:-'{cl,ma}'}
   names=$(eval echo hi-${os}-${arch}-${branch}-x-x-x-x-${uid})
   time ./bin/create-server.sh ${names}
   time ./site-test-image.yaml --limit "h?-*-${uid}"
   ./bin/clean-snapshots.sh
 
 elif [[ ${task} == "kernel" ]]; then
-  branch=${branch:-'{lr,ml}'}
+  branch=${branch:-'{cl,ma}'}
   names=$(printNames 'i')
   time ./bin/create-server.sh ${names}
   time ./site-test-kernel.yaml --limit "h?-*-${uid}"

@@ -10,7 +10,6 @@ cd $(dirname $0)/..
 source ./hx/hx-lib.sh
 
 [[ -d ~/tmp/hx ]]
-logprefix=~/tmp/hx/$(basename $0)
 trap 'echo; echo stopping...; touch ~/tmp/hx/STOP-image' INT QUIT TERM EXIT
 
 info "pid $$"
@@ -28,7 +27,7 @@ while :; do
       repo=$(cut -f 3 -d '.' -s <<<${f})
       info "image ${repo}"
       cp ${f} ${f}.image
-      if ! ./hx/hx-test.sh -e -t image -b ${repo} &>${logprefix}.${repo}.log; then
+      if ! ./hx/hx-test.sh -e -t image -b ${repo} &>~/tmp/hx/image.${repo}.log; then
         info "  NOT ok" >&2
       fi
 
