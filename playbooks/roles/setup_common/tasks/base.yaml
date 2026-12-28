@@ -33,11 +33,12 @@
   notify: Restart ssh
 
 - name: Prune SSH authorized keys
-  changed_when: false
-  ansible.builtin.command:
-    cmd: |-
-      sed -i -e '/^{{ item }}$/d' .ssh/authorized_keys
-    chdir: /root
+  ansible.posix.authorized_key:
+    user: root
+    state: absent
+    key: "{{ item }}"
+  loop_control:
+    label: "{{ item[:20] }}...{{ item[-20:] }}"
   loop: "{{ prune_ssh_authorized_keys }}"
 
 - name: Ensure that sshd systemd override dir exists
