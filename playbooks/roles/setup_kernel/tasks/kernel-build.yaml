@@ -83,9 +83,13 @@
     _arch: "{{ (ansible_facts.architecture == 'x86_64') | ternary('amd64', 'arm64') }}"
     _cloud: "{{ kernel_debian_cloud | ternary('-cloud', '') }}"
     _cmd: >-
-      apt-mark hold
-      (ansible_facts.distribution == 'Ubuntu') |
-        ternary('linux-image-virtual', 'linux-base{{ _cloud }}-{{ _arch }} linux-image{{ _cloud }}-{{ _arch }}')
+      apt-mark hold {{
+        (ansible_facts.distribution == 'Ubuntu') |
+          ternary(
+            'linux-image-virtual',
+            'linux-base' ~ _cloud ~ '-' ~ _arch ~ ' linux-image' ~ _cloud ~ '-' ~ _arch
+          )
+      }}
   ansible.builtin.command:
     cmd: >-
       {{ _cmd }}
