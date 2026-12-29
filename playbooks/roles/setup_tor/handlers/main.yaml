@@ -14,9 +14,16 @@
     enabled: true
     daemon_reload: true
     no_block: true
+  notify: Mark tor restarted
+
+- name: Mark tor restarted
+  listen: Restart tor
+  ansible.builtin.set_fact:
+    tor_already_restarted: true
 
 - name: Reload Tor
   listen: Reload Tor
+  when: not (tor_already_restarted | default(false))
   ansible.builtin.systemd_service:
     name: tor
     state: reloaded

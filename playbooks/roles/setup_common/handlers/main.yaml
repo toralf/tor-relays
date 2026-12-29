@@ -60,9 +60,16 @@
     state: restarted
     enabled: true
     daemon_reload: true
+  notify: Mark nginx restarted
+
+- name: Mark nginx restarted
+  listen: Restart nginx
+  ansible.builtin.set_fact:
+    nginx_already_restarted: true
 
 - name: Reload nginx
   listen: Reload nginx
+  when: not (nginx_already_restarted | default(false))
   ansible.builtin.systemd_service:
     name: nginx
     state: reloaded
