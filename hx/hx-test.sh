@@ -62,14 +62,14 @@ if [[ ${task} == "bin" ]]; then
   time ./site-test-setup.yaml --limit "h?-*-${uid}"
 
 elif [[ ${task} == "image" ]]; then
-  branch=${branch:-'{cl,ma}'}
+  branch=${branch:-'{lc,ma}'}
   names=$(eval echo hi-${os}-${arch}-${branch}-x-x-x-x-${uid})
   time ./bin/create-server.sh ${names}
   time ./site-test-image.yaml --limit "h?-*-${uid}"
   ./bin/clean-snapshots.sh
 
 elif [[ ${task} == "kernel" ]]; then
-  branch=${branch:-'{cl,ma}'}
+  branch=${branch:-'{lc,ma}'}
   names=$(printNames 'i')
   time ./bin/create-server.sh ${names}
   time ./site-test-kernel.yaml --limit "h?-*-${uid}"
