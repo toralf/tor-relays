@@ -12,8 +12,6 @@ lyrebird_git_version: main
 # DDoS solution
 torutils_path: "https://github.com/toralf/torutils/raw/{{ torutils_git_version | default('main') }}"
 
-tor_nickname: ""
-
 # the ORPort or PT port
 tor_port: 0
 
