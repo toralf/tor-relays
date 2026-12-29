@@ -33,11 +33,13 @@
 
 - name: Add nftables systemd override
   vars:
+    # there're no ddos sets immediately after setup
     _save_sets: >-
       nft list set inet ingress_filter ddos_v4 &&
       echo &&
       nft list set inet ingress_filter ddos_v6 &&
-      echo
+      echo ||
+      true
   ansible.builtin.copy:
     content: |
       # Ansible managed
