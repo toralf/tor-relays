@@ -50,8 +50,6 @@ done
 
 arch=${arch:-'{arm,x86}'}
 fw=${fw:-'{ipt,nft}'}
-mod=${mod:-'{mod,non}'}
-names=""
 os=${os:-'{d13,u26}'}
 
 trap 'echo "  ^^    systems:    ${names}" >&2' INT QUIT TERM EXIT
@@ -70,18 +68,21 @@ elif [[ ${task} == "image" ]]; then
 
 elif [[ ${task} == "kernel" ]]; then
   branch=${branch:-'{lc,ma}'}
+  mod=${mod:-'{mod,non}'}
   names=$(printNames 'i')
   time ./bin/create-server.sh ${names}
   time ./site-test-kernel.yaml --limit "h?-*-${uid}"
 
 elif [[ ${task} == "setup" ]]; then
   branch=${branch:-'di'}
+  mod=${mod:-'x'}
   names=$(printNames '{b,m,p,r,s}')
   time ./bin/create-server.sh ${names}
   time ./site-test-setup.yaml --limit "h?-*-${uid}"
 
 else
   echo "unknown task ${task}" >&2
+  names=""
   exit 1
 fi
 
