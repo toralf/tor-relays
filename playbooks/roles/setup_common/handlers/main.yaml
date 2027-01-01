@@ -125,6 +125,13 @@
     enabled: true
     daemon_reload: true
 
+- name: Grub update
+  listen: Grub update
+  changed_when: true
+  ansible.builtin.command:
+    cmd: |-
+      update-grub
+
 - name: Reboot
   listen: Reboot
   retries: 2

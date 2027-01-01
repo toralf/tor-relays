@@ -7,8 +7,6 @@
       user.max_user_namespaces = 2
     dest: /etc/sysctl.d/23tor.conf
   notify: Load sysctl
-  tags:
-    - sysctl
 
 - name: Install family key
   when: tor_secret_family_key_files | length > 0

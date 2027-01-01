@@ -7,8 +7,6 @@
       user.max_user_namespaces = 8
     dest: /etc/sysctl.d/23snowflake.conf
   notify: Load sysctl
-  tags:
-    - sysctl
 
 - name: Ensure that Snowflake systemd override dir exists
   ansible.builtin.file:

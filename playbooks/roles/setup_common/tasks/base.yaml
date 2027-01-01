@@ -69,14 +69,6 @@
       wc -l </root/.ssh/authorized_keys
   register: _result_auth_keys
 
-- name: Zswap
-  when: ansible_facts.memtotal_mb <= 1024
-  ansible.builtin.copy:
-    content: |
-      w /sys/module/zswap/parameters/enabled - - - - 1
-    dest: /etc/tmpfiles.d/zswap.conf
-  notify: Restart tmpfiles-setup
-
 - name: Swapfile
   when: swapfile_size | length > 0
   block:
@@ -94,33 +86,38 @@
           fi
         creates: /swapfile
 
-    - name: Sysctl swapfile
+    - name: Sysctl swap
       ansible.builtin.copy:
         content: |
           # Ansible managed
 
           vm.dirty_background_ratio = 3
           vm.dirty_ratio = 10
-          vm.swappiness = 1
-          vm.vfs_cache_pressure = 50
+          vm.swappiness = 60
+          vm.vfs_cache_pressure = 100
+          vm.watermark_boost_factor = 0
+          vm.watermark_scale_factor = 125
 
         dest: /etc/sysctl.d/22swapfile.conf
       notify: Load sysctl
-      tags:
-        - sysctl
 
-- name: Remove swapfile
-  when: swapfile_size | length == 0
-  ansible.builtin.shell:
-    cmd: |-
-      set -euf
+    - name: Zswap
+      ansible.builtin.copy:
+        content: |
+          w /sys/module/zswap/parameters/enabled - - - - 1
+        dest: /etc/tmpfiles.d/zswap.conf
+      notify: Restart tmpfiles-setup
 
-      swapoff -a /swapfile
-      if grep -q "^/swapfile " /etc/fstab; then
-        sed -i -e "/^\/swapfile /d" /etc/fstab
-      fi
-      rm /swapfile
-    removes: /swapfile
+    - name: Zswap grub
+      ansible.builtin.lineinfile:
+        create: false
+        line: >-
+          GRUB_CMDLINE_LINUX_DEFAULT="zswap.enabled=1 zswap.compressor=zstd zswap.max_pool_percent=35 zswap.shrinker_enabled=1"
+        path: /etc/default/grub
+        regexp: ^GRUB_CMDLINE_LINUX_DEFAULT="
+      notify:
+        - Grub update
+        - Reboot
 
 - name: Suppress motd
   ansible.builtin.copy:
@@ -138,8 +135,6 @@
     src: 20generic.conf
     dest: /etc/sysctl.d/
   notify: Load sysctl
-  tags:
-    - sysctl
 
 # https://agus.red/DirtyWrap
 - name: Blacklist kTLS
@@ -155,8 +150,6 @@
 - name: Sysctl firewall
   vars:
     _max: "{{ (ansible_facts.memtotal_mb <= 1024) | ternary((2**17) | int, (2**19) | int) }}"
-  tags:
-    - sysctl
   block:
     - name: Configure sysctl
       ansible.builtin.copy:
