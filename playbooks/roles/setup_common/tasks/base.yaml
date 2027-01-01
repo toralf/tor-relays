@@ -71,8 +71,6 @@
 
 - name: Swapfile
   when: swapfile_size | length > 0
-  tags:
-    - meow
   block:
     - name: Create swapfile
       ansible.builtin.shell:
