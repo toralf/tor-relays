@@ -14,11 +14,10 @@
 
 - name: Restart tmpfiles-setup
   listen: Restart tmpfiles-setup
-  ansible.builtin.systemd_service:
-    name: tmpfiles-setup
-    state: restarted
-    enabled: true
-    daemon_reload: true
+  changed_when: true
+  ansible.builtin.command:
+    cmd: >-
+      systemd-tmpfiles --create /etc/tmpfiles.d/zswap.conf
 
 - name: Restart ssh
   listen: Restart ssh
@@ -124,13 +123,6 @@
     state: restarted
     enabled: true
     daemon_reload: true
-
-- name: Grub update
-  listen: Grub update
-  changed_when: true
-  ansible.builtin.command:
-    cmd: |-
-      update-grub
 
 - name: Reboot
   listen: Reboot
